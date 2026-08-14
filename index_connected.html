@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>مستودع مسروجي · نظام العمولات (متصل بالسيرفر)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5FAF7;
+    --surface:#FFFFFF;
+    --ink:#12302B;
+    --ink-soft:#5B7570;
+    --primary:#0F5D52;
+    --primary-dark:#0A423A;
+    --primary-tint:#E4F1EC;
+    --accent:#C89B3C;
+    --accent-tint:#FBF1DB;
+    --danger:#C0392B;
+    --border:#DCE8E3;
+    --radius:16px;
+    --shadow:0 10px 30px -14px rgba(15,93,82,.28);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(900px 500px at 100% -10%, #DDEFE6 0%, transparent 60%),
+      radial-gradient(700px 400px at -10% 110%, #F3E9CC 0%, transparent 55%),
+      var(--bg);
+    min-height:100vh;
+    font-family:'Tajawal',sans-serif;
+    color:var(--ink);
+  }
+  h1,h2,h3,.display{font-family:'Cairo',sans-serif;}
+  .num{font-family:'IBM Plex Mono',monospace;letter-spacing:.5px;}
+  #app{min-height:100vh;display:flex;flex-direction:column;}
+
+  /* ---------- shared layout ---------- */
+  .center-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 18px;}
+  .card{
+    width:100%;max-width:400px;background:var(--surface);
+    border-radius:22px;padding:30px 26px;box-shadow:var(--shadow);
+    border:1px solid var(--border);
+  }
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+  .brand-mark{
+    width:46px;height:46px;border-radius:13px;flex:none;
+    background:linear-gradient(155deg,var(--primary),var(--primary-dark));
+    display:flex;align-items:center;justify-content:center;
+    color:var(--accent-tint);font-family:'Cairo';font-weight:800;font-size:20px;
+    box-shadow:0 6px 16px -6px rgba(10,66,58,.55);
+  }
+  .brand-text .t1{font-family:'Cairo';font-weight:800;font-size:18px;line-height:1.1;color:var(--primary-dark);}
+  .brand-text .t2{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+  .field .hint{font-size:11.5px;color:var(--ink-soft);margin-top:5px;}
+  input[type=text],input[type=tel],input[type=password],input[type=number],input[type=date],select,textarea{
+    width:100%;padding:12px 13px;border-radius:11px;border:1.5px solid var(--border);
+    font-family:'Tajawal';font-size:15px;background:#FCFEFD;color:var(--ink);
+    outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  textarea{resize:vertical;}
+  input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-tint);}
+  input.err{border-color:var(--danger);}
+  .row2{display:flex;gap:10px;}
+  .row2>*{flex:1;}
+  .row3{display:flex;gap:10px;}
+  .row3>*{flex:1;}
+
+  button{font-family:'Tajawal';cursor:pointer;border:none;outline:none;}
+  .btn{
+    width:100%;padding:13px 14px;border-radius:12px;font-weight:700;font-size:15px;
+    background:var(--primary);color:#fff;transition:transform .12s, background .15s, opacity .15s;
+  }
+  .btn:hover{background:var(--primary-dark);}
+  .btn:active{transform:scale(.98);}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;}
+  .btn.ghost{background:transparent;color:var(--primary);border:1.5px solid var(--primary);}
+  .btn.ghost:hover{background:var(--primary-tint);}
+  .btn.accent{background:var(--accent);color:#3A2C08;}
+  .btn.accent:hover{background:#B78A2E;}
+  .btn.sm{padding:9px 12px;font-size:13px;border-radius:9px;width:auto;}
+  .btn.danger{background:#FBE7E4;color:var(--danger);}
+  .link-btn{background:none;border:none;color:var(--primary);font-weight:700;font-size:13.5px;padding:0;}
+
+  .divider{display:flex;align-items:center;gap:10px;margin:20px 0;color:var(--ink-soft);font-size:12px;}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  .back-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+  .back-row button{background:none;color:var(--ink-soft);font-size:13px;font-weight:700;padding:4px 0;}
+
+  .otp-banner{
+    background:var(--accent-tint);border:1px dashed #D8B564;border-radius:11px;
+    padding:11px 12px;font-size:13.5px;color:#7A5A16;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .otp-banner .code{font-family:'IBM Plex Mono';font-weight:600;font-size:16px;letter-spacing:3px;}
+
+  .badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;}
+  .badge.ok{background:#E1F3EA;color:#1D7A4C;}
+  .badge.pending{background:#FBF1DB;color:#8A6512;}
+  .badge.rejected{background:#FBE4E1;color:#A3352A;}
+
+  .toast-wrap{position:fixed;top:16px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:999;pointer-events:none;}
+  .toast{
+    background:var(--primary-dark);color:#fff;padding:11px 18px;border-radius:11px;font-size:13.5px;font-weight:600;
+    box-shadow:0 8px 22px -8px rgba(0,0,0,.4);animation:toastIn .25s ease-out;
+  }
+  .toast.danger{background:#7A2A21;}
+  @keyframes toastIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- ticket / receipt signature ---------- */
+  .ticket{
+    position:relative;background:var(--surface);border:1px solid var(--border);
+    border-radius:14px 14px 0 0;padding:18px 18px 26px 18px;margin-bottom:22px;
+    box-shadow:0 8px 20px -12px rgba(15,93,82,.25);
+  }
+  .ticket::after{
+    content:'';position:absolute;left:0;right:0;bottom:-11px;height:11px;
+    background:
+      linear-gradient(-45deg, var(--bg) 6px, transparent 0) 0 0/12px 12px repeat-x,
+      linear-gradient(45deg, var(--bg) 6px, transparent 0) 0 0/12px 12px repeat-x;
+  }
+
+  /* ---------- app shell ---------- */
+  .app-header{
+    background:linear-gradient(155deg,var(--primary),var(--primary-dark));color:#fff;
+    padding:18px 20px 22px;border-radius:0 0 20px 20px;
+  }
+  .app-header-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .app-header .pharmacy{font-family:'Cairo';font-weight:800;font-size:17px;}
+  .app-header .sub{font-size:12px;opacity:.85;margin-top:2px;}
+  .app-header .logout{background:rgba(255,255,255,.15);color:#fff;font-size:12px;padding:7px 12px;border-radius:9px;font-weight:700;}
+  .app-header .logout:hover{background:rgba(255,255,255,.28);}
+
+  .app-body{flex:1;padding:18px 16px 90px;max-width:520px;margin:0 auto;width:100%;}
+  .app-body.wide{max-width:1000px;}
+  .app-body.noTabbar{padding-bottom:24px;}
+
+  .tabbar{
+    position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);
+    display:flex;max-width:520px;margin:0 auto;box-shadow:0 -8px 20px -14px rgba(0,0,0,.15);
+  }
+  .tabbar.wide{max-width:1000px;}
+  .tabbar button{
+    flex:1;background:none;padding:11px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;
+    color:var(--ink-soft);font-size:10.5px;font-weight:700;
+  }
+  .tabbar button .ic{font-size:18px;}
+  .tabbar button.active{color:var(--primary);}
+  .tabbar-fixed-wrap{max-width:520px;margin:0 auto;width:100%;position:fixed;bottom:0;left:0;right:0;}
+  .tabbar-fixed-wrap.wide{max-width:1000px;}
+
+  .section-title{font-family:'Cairo';font-weight:800;font-size:16.5px;margin:2px 0 14px;color:var(--primary-dark);}
+
+  .step-block{margin-bottom:18px;}
+  .step-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;}
+  .step-num{
+    width:20px;height:20px;border-radius:50%;background:var(--primary-tint);color:var(--primary);
+    display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none;
+  }
+  .step-done .step-num{background:var(--primary);color:#fff;}
+
+  select.cat-select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%230F5D52' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:14px center;padding-left:34px;}
+
+  .commission-hero{
+    text-align:center;padding:14px 6px 8px;
+  }
+  .commission-hero .lbl{font-size:13px;color:var(--ink-soft);font-weight:700;}
+  .commission-hero .amt{font-family:'Cairo';font-weight:800;font-size:34px;color:var(--accent);margin:6px 0 2px;}
+  .commission-hero .amt .cur{font-size:16px;color:var(--ink-soft);font-weight:700;margin-right:6px;}
+
+  .history-summary{
+    background:linear-gradient(155deg,var(--primary),var(--primary-dark));color:#fff;
+    border-radius:16px;padding:18px 20px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;
+  }
+  .history-summary .lbl{font-size:12px;opacity:.85;}
+  .history-summary .val{font-family:'Cairo';font-weight:800;font-size:26px;margin-top:3px;}
+  .history-summary .cnt{text-align:left;font-size:12px;opacity:.9;}
+  .history-summary .cnt b{font-family:'IBM Plex Mono';font-size:16px;display:block;}
+
+  .sale-row{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .sale-row .cat{font-weight:700;font-size:14.5px;}
+  .sale-row .meta{font-size:12px;color:var(--ink-soft);margin-top:3px;}
+  .sale-row .commission{font-family:'IBM Plex Mono';font-weight:600;color:var(--accent);font-size:15px;white-space:nowrap;}
+  .thumb{width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid var(--border);cursor:pointer;}
+
+  .sale-actions{display:flex;gap:8px;margin-top:10px;}
+  .sale-actions button{flex:1;}
+
+  .empty-state{text-align:center;padding:50px 20px;color:var(--ink-soft);}
+  .empty-state .ic{font-size:36px;margin-bottom:10px;}
+  .empty-state .t{font-weight:700;color:var(--ink);margin-bottom:4px;}
+  .empty-state .d{font-size:13px;}
+
+  .cat-mgmt-row{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;}
+  .cat-mgmt-row .n{font-weight:700;font-size:14.5px;}
+  .cat-mgmt-row .p{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+
+  .file-drop{
+    border:1.5px dashed var(--border);border-radius:12px;padding:16px;text-align:center;cursor:pointer;
+    background:#FCFEFD;transition:border-color .15s;
+  }
+  .file-drop:hover{border-color:var(--primary);}
+  .file-drop .ic{font-size:22px;}
+  .file-drop .t{font-size:13px;font-weight:700;margin-top:4px;}
+  .preview-img{max-width:100%;max-height:150px;border-radius:10px;margin-top:10px;}
+
+  ::placeholder{color:#A9BDB8;}
+  @media (max-width:380px){.card{padding:24px 18px;}}
+
+  /* ---------- admin dashboard ---------- */
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;}
+  .stat-grid.one{grid-template-columns:1fr;}
+  .stat-card{background:#fff;border:1px solid var(--border);border-radius:13px;padding:13px 10px;text-align:center;}
+  .stat-card .v{font-family:'Cairo';font-weight:800;font-size:19px;color:var(--primary-dark);}
+  .stat-card .l{font-size:11px;color:var(--ink-soft);margin-top:3px;font-weight:600;}
+  .admin-section{margin-bottom:30px;}
+  .admin-section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;}
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:13px;background:#fff;}
+  table.data-table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;}
+  table.data-table th{background:var(--primary-tint);color:var(--primary-dark);font-family:'Cairo';font-weight:700;padding:10px 12px;text-align:right;position:sticky;top:0;}
+  table.data-table td{padding:9px 12px;border-top:1px solid var(--border);color:var(--ink);}
+  table.data-table td.num,table.data-table th.num{font-family:'IBM Plex Mono';}
+  table.data-table tr:hover td{background:#FAFDFB;}
+  .export-btn{display:inline-flex;align-items:center;gap:6px;background:#1D6F3E;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:700;}
+  .export-btn:hover{background:#175A32;}
+
+  /* ---------- review queue & leaderboard ---------- */
+  .review-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+  .review-top{display:flex;gap:12px;align-items:flex-start;}
+  .review-thumb{width:58px;height:58px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex:none;cursor:pointer;transition:transform .12s;}
+  .review-thumb:hover{transform:scale(1.05);}
+  .review-info .n{font-weight:700;font-size:14.5px;}
+  .review-info .m{font-size:12px;color:var(--ink-soft);margin-top:2px;line-height:1.6;}
+  .review-actions{display:flex;gap:8px;margin-top:12px;}
+  .review-actions button{flex:1;}
+  .btn.approve{background:#1D7A4C;color:#fff;}
+  .btn.approve:hover{background:#166139;}
+  .dup-warning{color:var(--danger);font-size:11.5px;font-weight:700;margin-top:8px;}
+
+  .lb-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid var(--border);border-radius:13px;margin-bottom:9px;}
+  .lb-row.me{border-color:var(--accent);background:var(--accent-tint);}
+  .lb-rank{width:30px;height:30px;border-radius:50%;background:var(--primary-tint);color:var(--primary-dark);
+    display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-weight:800;font-size:13px;flex:none;}
+  .lb-rank.gold{background:#F5D48A;color:#7A5A16;}
+  .lb-rank.silver{background:#DCE3E6;color:#4C5A5F;}
+  .lb-rank.bronze{background:#E9C4A0;color:#6B4321;}
+  .lb-name{flex:1;}
+  .lb-name .n{font-weight:700;font-size:14px;}
+  .lb-name .c{font-size:11.5px;color:var(--ink-soft);}
+  .lb-amt{font-family:'IBM Plex Mono';font-weight:700;color:var(--accent);font-size:14.5px;}
+
+  /* ---------- image viewer modal ---------- */
+  .img-modal-overlay{
+    position:fixed;inset:0;background:rgba(10,26,22,.9);z-index:1000;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:24px;
+  }
+  .img-modal-overlay.hidden{display:none;}
+  .img-modal-inner{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:100%;}
+  .img-modal-img{max-width:92vw;max-height:72vh;border-radius:12px;box-shadow:0 24px 60px -12px rgba(0,0,0,.6);background:#fff;}
+  .img-modal-actions{display:flex;gap:10px;}
+  .img-modal-actions a,.img-modal-actions button{padding:11px 20px;border-radius:11px;font-weight:700;font-size:13.5px;font-family:'Tajawal';border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+  .img-modal-download{background:var(--accent);color:#3A2C08;}
+  .img-modal-download:hover{background:#B78A2E;}
+  .img-modal-close{background:rgba(255,255,255,.16);color:#fff;}
+  .img-modal-close:hover{background:rgba(255,255,255,.28);}
+  .view-invoice-btn{background:var(--primary-tint);color:var(--primary-dark);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap;}
+  .view-invoice-btn:hover{background:#D3E9E0;}
+
+  /* ---------- charts ---------- */
+  .chart-block{margin-bottom:22px;}
+  .chart-title{font-weight:700;font-size:13.5px;margin-bottom:10px;color:var(--ink);}
+  .chart-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .chart-label{width:120px;flex:none;font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .chart-bar-track{flex:1;background:var(--primary-tint);border-radius:8px;height:16px;overflow:hidden;}
+  .chart-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:8px;}
+  .chart-val{width:72px;flex:none;text-align:left;font-size:12px;font-weight:700;color:var(--ink);}
+
+  /* ---------- sub-admin management ---------- */
+  .subadmin-row{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;}
+  .subadmin-row .n{font-weight:700;font-size:14px;}
+  .subadmin-row .p{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+</style>
+</head>
+<body>
+<div id="toastWrap" class="toast-wrap"></div>
+<div id="app"></div>
+<div id="connBanner" style="display:none;position:fixed;top:0;left:0;right:0;background:#7A2A21;color:#fff;text-align:center;font-size:12.5px;padding:7px 10px;z-index:1500;font-weight:700;"></div>
+
+<div id="imgModal" class="img-modal-overlay hidden" onclick="closeImageModal()">
+  <div class="img-modal-inner" onclick="event.stopPropagation()">
+    <img id="imgModalImg" class="img-modal-img" src="" alt="صورة الفاتورة">
+    <div class="img-modal-actions">
+      <a id="imgModalDownload" class="img-modal-download" href="#" download="فاتورة.jpg">⬇ تحميل الصورة</a>
+      <button class="img-modal-close" onclick="closeImageModal()">✕ إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* =========================================================
+   نظام عمولات مستودع مسروجي — واجهة متصلة بالباك-إند الحقيقي
+   (نفس تصميم/شاشات index_final.html، لكن البيانات الآن عبر REST API
+   بدل window.storage)
+
+   ملاحظات مهمة:
+   - الباك-إند مبني على أساس "قسمين" (أدوية/كوزمتك)، بينما هاي الواجهة
+     -بناءً على طلبكم- ما زالت بدون واجهة لاختيار الأقسام، فبنستخدم قسم
+     ثابت (FIXED_DEPARTMENT) لكل تسجيل حساب صيدلي جديد لحد ما تنضاف
+     واجهة اختيار الأقسام لاحقًا. دخول الأدمن منفصل تمامًا (username)
+     لأنه هيك مبني بالباك-إند، فأضفنا شاشة دخول أدمن صغيرة منفصلة.
+   - ميزة "نسيت كلمة المرور" بالنموذج الأصلي كانت بترجع كلمة المرور
+     مباشرة (تجريبي فقط) — الباك-إند الحقيقي ما بيدعم هيك شي (ولا يجب
+     إنه يدعمه أصلاً لأسباب أمنية)، فحولناها لشاشة إرشادية فقط.
+   ========================================================= */
+
+/* ---------------- إعدادات ---------------- */
+const API_BASE = (window.MOSTODAA_API_BASE || 'https://mostodaa-masrouji-backend.onrender.com/api');
+const FIXED_DEPARTMENT = 'MEDICINE'; // مؤقتًا لحين إضافة واجهة اختيار الأقسام
+
+const JORDAN_CITIES = ['عمّان','إربد','الزرقاء','البلقاء (السلط)','المفرق','الكرك','معان','الطفيلة','مأدبا','جرش','عجلون','العقبة'];
+
+/* ---------------- الحالة العامة ---------------- */
+let token = localStorage.getItem('mm_token') || null;
+let currentUser = null; // من /users/me -> { type:'pharmacist'|'admin', ... }
+let CATEGORIES = [];    // أصناف قسم المستخدم الحالي
+
+let currentScreen = 'landing';
+let activeTab = 'add';
+
+// تسجيل / دخول
+let pendingReg = {};
+let otpCode = null;       // يظهر فقط بوضع OTP_DEV_MODE
+let otpVerified = false;
+let verificationToken = null;
+
+// إضافة/تعديل عملية بيع
+let addFlow = { categoryId:null, qty:null, date:null, submitted:false };
+let editingSaleId = null;
+let pendingInvoiceFile = null;
+let pendingInvoicePreview = null;
+let existingInvoiceUrl = null;
+let lastSubmittedSale = null;
+let lastSaveWasEdit = false;
+
+// سجل المبيعات / الحذف
+let mySalesCache = null;
+let deletingSaleId = null;
+
+// الأدمن
+let adminSalesCache = null; // كل عمليات القسم (كل الحالات)
+let rejectingId = null;
+
+let pharmacistsCache = null; // GET /users/pharmacists
+
+let leaderboardCache = null;
+
+let adminFilter = { city:'', fromDate:new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0,10), toDate:new Date().toISOString().slice(0,10) };
+let adminFilterActive = false;
+let reportsRows = [];
+
+let statsFilter = { city:'' };
+let statsFilterActive = false;
+
+let duesFilter = { fromDate:new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0,10), toDate:new Date().toISOString().slice(0,10) };
+let duesFilterActive = false;
+let duesRows = [];
+
+let payoutFormType = null;
+
+/* ---------------- API helper ---------------- */
+async function apiRequest(path, { method='GET', json=null, form=null, auth=true } = {}){
+  const headers = {};
+  if(auth && token) headers['Authorization'] = 'Bearer ' + token;
+  let body;
+  if(form){ body = form; }
+  else if(json){ headers['Content-Type'] = 'application/json'; body = JSON.stringify(json); }
+
+  let res;
+  try{
+    res = await fetch(API_BASE + path, { method, headers, body });
+  }catch(e){
+    showConnBanner(true);
+    throw new Error('تعذر الاتصال بالسيرفر. تأكد من تشغيل الباك-إند وصحة عنوان API_BASE.');
+  }
+  showConnBanner(false);
+
+  let data = {};
+  try{ data = await res.json(); }catch(e){ /* رد بدون JSON */ }
+
+  if(!res.ok){
+    const msg = data && data.message ? data.message : ('حدث خطأ (كود ' + res.status + ')');
+    const err = new Error(msg);
+    err.details = data && data.details;
+    if(res.status === 401){ handleUnauthorized(); }
+    throw err;
+  }
+  return data; // { success, message, data }
+}
+
+function showConnBanner(show){
+  const el = document.getElementById('connBanner');
+  if(!el) return;
+  if(show){
+    el.textContent = 'تعذر الاتصال بسيرفر الباك-إند (' + API_BASE + ') — تأكد إنه شغّال';
+    el.style.display = 'block';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function handleUnauthorized(){
+  token = null; currentUser = null;
+  localStorage.removeItem('mm_token');
+  currentScreen = 'login';
+  toast('انتهت صلاحية الجلسة، الرجاء تسجيل الدخول مجددًا', 'danger');
+  render();
+}
+
+/* ---------------- utils ---------------- */
+function toast(msg, kind){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind==='danger' ? ' danger' : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.remove(); }, 3200);
+}
+function genRandomFallback(){ return String(Math.floor(1000 + Math.random()*9000)); }
+function fmtMoney(n){ return Number(n||0).toFixed(2); }
+function fmtDate(d){
+  if(!d) return '';
+  try{
+    const dt = d.length===10 ? new Date(d+'T00:00:00') : new Date(d);
+    return dt.toLocaleDateString('ar-EG',{year:'numeric',month:'short',day:'numeric'});
+  }catch(e){ return d; }
+}
+function toDateInputValue(d){
+  if(!d) return '';
+  return String(d).slice(0,10);
+}
+function statusBadgeHtml(s){
+  return s.status==='APPROVED' ? `<span class="badge ok">مقبولة</span>`
+    : s.status==='REJECTED' ? `<span class="badge rejected">مرفوضة</span>`
+    : `<span class="badge pending">قيد المراجعة</span>`;
+}
+function payoutTypeLabel(t){ return t==='PHONE' ? 'رقم هاتف' : t==='ALIAS' ? 'اسم مستعار' : '—'; }
+
+function resizeImageToBlob(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1000;
+        const scale = Math.min(1, maxW/img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width*scale));
+        canvas.height = Math.max(1, Math.round(img.height*scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        canvas.toBlob(blob=>{
+          if(!blob){ reject(new Error('تعذرت معالجة الصورة')); return; }
+          resolve({ blob, dataUrl: canvas.toDataURL('image/jpeg', 0.8) });
+        }, 'image/jpeg', 0.8);
+      };
+      img.onerror = () => reject(new Error('تعذرت قراءة الصورة'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('تعذرت قراءة الصورة'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function openImageModal(src, filename){
+  document.getElementById('imgModalImg').src = src;
+  const dl = document.getElementById('imgModalDownload');
+  dl.href = src;
+  dl.download = filename || 'فاتورة.jpg';
+  document.getElementById('imgModal').classList.remove('hidden');
+}
+function closeImageModal(){
+  document.getElementById('imgModal').classList.add('hidden');
+  document.getElementById('imgModalImg').src = '';
+}
+
+/* ---------------- render root ---------------- */
+function render(){
+  const app = document.getElementById('app');
+  if(!currentUser){
+    app.innerHTML = screens[currentScreen] ? screens[currentScreen]() : screenLanding();
+  } else {
+    app.innerHTML = screenAppShell();
+  }
+}
+function goto(screen){ currentScreen = screen; render(); }
+
+/* ============================================================
+   شاشات ما قبل تسجيل الدخول
+   ============================================================ */
+function topLogoBar(){
+  return `
+  <div style="text-align:center;padding:28px 18px 4px;">
+    <div style="display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:16px;
+      background:linear-gradient(155deg,var(--primary),var(--primary-dark));color:var(--accent-tint);
+      font-family:'Cairo',sans-serif;font-weight:800;font-size:26px;box-shadow:0 10px 24px -8px rgba(10,66,58,.5);margin-bottom:8px;">م</div>
+    <div style="font-family:'Cairo',sans-serif;font-weight:800;font-size:18px;color:var(--primary-dark);">مستودع مسروجي</div>
+  </div>`;
+}
+
+function screenLanding(){
+  return `
+  <div class="center-wrap">
+    <div class="card">
+      <div class="brand">
+        <div class="brand-mark">م</div>
+        <div class="brand-text">
+          <div class="t1">مستودع مسروجي</div>
+          <div class="t2">نظام عمولات المبيعات</div>
+        </div>
+      </div>
+      <p style="color:var(--ink-soft);font-size:14px;line-height:1.7;margin-bottom:22px;">
+        سجّل مبيعاتك من الصيدلية بسهولة، واحصل على عمولتك فورًا لكل عملية بيع.
+      </p>
+      <button class="btn" onclick="goto('login')">تسجيل الدخول</button>
+      <div class="divider">أو</div>
+      <button class="btn ghost" onclick="goto('reg1')">إنشاء حساب جديد</button>
+    </div>
+  </div>`;
+}
+
+function screenLogin(){
+  return `
+  ${topLogoBar()}
+  <div class="center-wrap">
+    <div class="card">
+      <div class="back-row"><button onclick="goto('landing')">‹ رجوع</button></div>
+      <h2 style="margin:0 0 4px;">تسجيل الدخول</h2>
+      <p style="color:var(--ink-soft);font-size:13.5px;margin:0 0 20px;">أدخل رقم هاتفك وكلمة المرور</p>
+
+      <div class="field">
+        <label>رقم الهاتف</label>
+        <input type="text" id="loginPhone" placeholder="07XXXXXXXX" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" id="loginPass" placeholder="••••••••">
+      </div>
+      <button class="btn" id="loginBtn" onclick="doLogin()">دخول</button>
+      <div style="text-align:center;margin-top:16px;display:flex;flex-direction:column;gap:8px;">
+        <button class="link-btn" onclick="goto('forgot')">نسيت كلمة المرور؟</button>
+        <button class="link-btn" onclick="goto('reg1')">ليس لديك حساب؟ إنشاء حساب جديد</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function screenForgot(){
+  return `
+  ${topLogoBar()}
+  <div class="center-wrap">
+    <div class="card">
+      <div class="back-row"><button onclick="goto('login')">‹ رجوع</button></div>
+      <h2 style="margin:0 0 4px;">نسيت كلمة المرور</h2>
+      <p style="color:var(--ink-soft);font-size:13.5px;line-height:1.7;margin:0 0 4px;">
+        لأسباب أمنية، النظام لا يسترجع كلمات المرور مباشرة. الرجاء التواصل مع إدارة النظام
+        لإعادة تعيين كلمة المرور الخاصة بحسابك.
+      </p>
+      <button class="btn" style="margin-top:16px;" onclick="goto('login')">الرجوع لتسجيل الدخول</button>
+    </div>
+  </div>`;
+}
+
+function screenReg1(){
+  const step1Done = pendingReg.name && pendingReg.phone && otpVerified;
+  return `
+  ${topLogoBar()}
+  <div class="center-wrap">
+    <div class="card">
+      <div class="back-row"><button onclick="resetReg();goto('landing')">‹ رجوع</button></div>
+      <h2 style="margin:0 0 4px;">حساب جديد</h2>
+      <p style="color:var(--ink-soft);font-size:13.5px;margin:0 0 20px;">الخطوة 1 من 2 — بيانات التواصل</p>
+
+      <div class="field">
+        <label>الاسم الكامل</label>
+        <input type="text" id="regName" placeholder="مثال: أحمد الشريف" value="${pendingReg.name||''}">
+      </div>
+
+      <div class="field">
+        <label>رقم الهاتف</label>
+        <div class="row2">
+          <input type="tel" id="regPhone" maxlength="10" placeholder="10 أرقام" inputmode="numeric" value="${pendingReg.phone||''}" ${otpVerified?'disabled':''}>
+          <button class="btn accent sm" id="sendOtpBtn" style="flex:0 0 auto;" onclick="sendOtp()" ${otpVerified?'disabled':''}>إرسال رمز التحقق</button>
+        </div>
+        <div class="hint">يجب أن يتكون رقم الهاتف من 10 أرقام بالضبط</div>
+      </div>
+
+      ${otpCode && !otpVerified ? `
+      <div class="otp-banner">
+        <span>رمز التحقق (تجريبي) — لأغراض العرض فقط</span>
+        <span class="code">${otpCode}</span>
+      </div>
+      <div class="field">
+        <label>أدخل رمز التحقق</label>
+        <div class="row2">
+          <input type="text" id="otpInput" maxlength="4" placeholder="XXXX" inputmode="numeric">
+          <button class="btn sm" id="verifyOtpBtn" style="flex:0 0 auto;" onclick="verifyOtp()">تأكيد</button>
+        </div>
+      </div>` : ''}
+
+      ${otpVerified ? `<div style="margin-bottom:14px;"><span class="badge ok">✓ تم تأكيد رقم الهاتف</span></div>` : ''}
+
+      <button class="btn" ${step1Done ? '' : 'disabled'} onclick="goStep2()">التالي</button>
+    </div>
+  </div>`;
+}
+
+function resetReg(){ pendingReg = {}; otpCode=null; otpVerified=false; verificationToken=null; }
+
+async function sendOtp(){
+  const name = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  if(!name){ toast('الرجاء إدخال الاسم', 'danger'); return; }
+  if(!/^\d{10}$/.test(phone)){ toast('رقم الهاتف يجب أن يتكون من 10 أرقام', 'danger'); return; }
+
+  const btn = document.getElementById('sendOtpBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'جارِ الإرسال...'; }
+  try{
+    const res = await apiRequest('/auth/pharmacist/send-otp', { method:'POST', auth:false, json:{ fullName:name, phoneNumber:phone } });
+    pendingReg.name = name;
+    pendingReg.phone = phone;
+    otpCode = res.data && res.data.devOtpCode ? res.data.devOtpCode : null;
+    otpVerified = false;
+    toast('تم إرسال رمز التحقق إلى ' + phone);
+    render();
+  }catch(e){
+    toast(e.message, 'danger');
+    if(btn){ btn.disabled = false; btn.textContent = 'إرسال رمز التحقق'; }
+  }
+}
+
+async function verifyOtp(){
+  const val = document.getElementById('otpInput').value.trim();
+  const btn = document.getElementById('verifyOtpBtn');
+  if(btn) btn.disabled = true;
+  try{
+    const res = await apiRequest('/auth/pharmacist/verify-otp', { method:'POST', auth:false, json:{ phoneNumber: pendingReg.phone, code: val } });
+    verificationToken = res.data.verificationToken;
+    otpVerified = true;
+    toast('تم تأكيد رقم الهاتف ✓');
+    render();
+  }catch(e){
+    toast(e.message, 'danger');
+    if(btn) btn.disabled = false;
+  }
+}
+
+function goStep2(){
+  if(!otpVerified){ toast('الرجاء تأكيد رقم الهاتف أولاً', 'danger'); return; }
+  goto('reg2');
+}
+
+function screenReg2(){
+  return `
+  ${topLogoBar()}
+  <div class="center-wrap">
+    <div class="card">
+      <div class="back-row"><button onclick="goto('reg1')">‹ رجوع</button></div>
+      <h2 style="margin:0 0 4px;">حساب جديد</h2>
+      <p style="color:var(--ink-soft);font-size:13.5px;margin:0 0 20px;">الخطوة 2 من 2 — بيانات الصيدلية</p>
+
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" id="regPass" placeholder="6 أحرف على الأقل">
+      </div>
+      <div class="field">
+        <label>اسم الصيدلية</label>
+        <input type="text" id="regPharmacy" placeholder="مثال: صيدلية الشفاء">
+      </div>
+      <div class="field">
+        <label>المدينة</label>
+        <select id="regCity">
+          <option value="" disabled selected>اختر المدينة</option>
+          ${JORDAN_CITIES.map(c=>`<option value="${c}">${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>المنطقة / الحي</label>
+        <input type="text" id="regRegion" placeholder="مثال: الجبيهة">
+      </div>
+
+      <div class="field" style="display:flex;align-items:flex-start;gap:8px;">
+        <input type="checkbox" id="agreeTerms" style="width:auto;margin-top:3px;">
+        <label for="agreeTerms" style="font-size:12px;color:var(--ink-soft);font-weight:500;line-height:1.6;">
+          أوافق على <b style="color:var(--ink);">الشروط والأحكام</b> و<b style="color:var(--ink);">سياسة الخصوصية</b>،
+          وأفهم أن بياناتي (الاسم، الهاتف، صور الفواتير) تُستخدم فقط لغايات إدارة نظام العمولات مع شركة مستودع مسروجي.
+        </label>
+      </div>
+
+      <button class="btn" id="createAccBtn" onclick="createAccount()">إنشاء الحساب</button>
+    </div>
+  </div>`;
+}
+
+async function createAccount(){
+  const password = document.getElementById('regPass').value;
+  const pharmacyName = document.getElementById('regPharmacy').value.trim();
+  const city = document.getElementById('regCity').value;
+  const region = document.getElementById('regRegion').value.trim();
+  const agreed = document.getElementById('agreeTerms').checked;
+  if(password.length < 6){ toast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'danger'); return; }
+  if(!pharmacyName || !city || !region){ toast('الرجاء تعبئة جميع الحقول', 'danger'); return; }
+  if(!agreed){ toast('الرجاء الموافقة على الشروط والأحكام وسياسة الخصوصية', 'danger'); return; }
+  if(!verificationToken){ toast('الرجاء تأكيد رقم الهاتف أولاً', 'danger'); goto('reg1'); return; }
+
+  const btn = document.getElementById('createAccBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'جارِ الإنشاء...'; }
+  try{
+    const res = await apiRequest('/auth/pharmacist/register', { method:'POST', auth:false, json:{
+      verificationToken,
+      fullName: pendingReg.name,
+      phoneNumber: pendingReg.phone,
+      password, department: FIXED_DEPARTMENT,
+      pharmacyName, city, region, agreedTerms:true
+    }});
+    toast('تم إنشاء الحساب بنجاح ✓');
+    await afterAuthSuccess(res.data.token);
+    resetReg();
+  }catch(e){
+    toast(e.message, 'danger');
+    if(btn){ btn.disabled = false; btn.textContent = 'إنشاء الحساب'; }
+  }
+}
+
+const screens = { landing: screenLanding, login: screenLogin, forgot: screenForgot, reg1: screenReg1, reg2: screenReg2 };
+
+/* ============================================================
+   تسجيل الدخول
+   ============================================================ */
+// حساب الإدارة الوحيد يدخل من نفس شاشة تسجيل دخول الصيدلي، باسم مستخدم ثابت "user"
+const ADMIN_USERNAME = 'user';
+
+async function doLogin(){
+  const idValue = document.getElementById('loginPhone').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if(!pass){ toast('الرجاء إدخال كلمة المرور', 'danger'); return; }
+
+  const isAdminAttempt = idValue.toLowerCase() === ADMIN_USERNAME;
+  if(!isAdminAttempt && !/^\d{10}$/.test(idValue)){
+    toast('رقم الهاتف يجب أن يتكون من 10 أرقام', 'danger');
+    return;
+  }
+
+  const btn = document.getElementById('loginBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'جارِ الدخول...'; }
+  try{
+    const res = isAdminAttempt
+      ? await apiRequest('/auth/admin/login', { method:'POST', auth:false, json:{ username: ADMIN_USERNAME, password: pass } })
+      : await apiRequest('/auth/pharmacist/login', { method:'POST', auth:false, json:{ phoneNumber: idValue, password: pass } });
+    await afterAuthSuccess(res.data.token);
+  }catch(e){
+    toast(e.message, 'danger');
+    if(btn){ btn.disabled = false; btn.textContent = 'دخول'; }
+  }
+}
+
+async function afterAuthSuccess(newToken){
+  token = newToken;
+  localStorage.setItem('mm_token', token);
+  await loadMe();
+  clearAllCaches();
+  addFlow = { categoryId:null, qty:null, date:null, submitted:false };
+  editingSaleId = null; pendingInvoiceFile = null; pendingInvoicePreview = null; existingInvoiceUrl = null; lastSubmittedSale=null;
+  activeTab = currentUser.type === 'admin' ? 'admin' : 'add';
+  if(currentUser.type !== 'admin'){ await loadCategories(); }
+  toast('مرحبًا ' + currentUser.fullName + ' 👋');
+  render();
+  await loadTabData(activeTab);
+}
+
+async function loadMe(){
+  const res = await apiRequest('/users/me');
+  currentUser = res.data;
+}
+
+function doLogout(){
+  token = null; currentUser = null;
+  localStorage.removeItem('mm_token');
+  clearAllCaches();
+  goto('landing');
+}
+
+function clearAllCaches(){
+  CATEGORIES = []; mySalesCache = null; adminSalesCache = null; pharmacistsCache = null;
+  leaderboardCache = null; adminFilterActive = false; statsFilterActive = false; duesFilterActive = false;
+  duesRows = []; reportsRows = [];
+}
+
+async function loadCategories(){
+  const res = await apiRequest('/categories');
+  CATEGORIES = res.data;
+}
+
+/* ============================================================
+   بعد تسجيل الدخول — التطبيق الرئيسي
+   ============================================================ */
+function screenAppShell(){
+  const isAdmin = currentUser.type === 'admin';
+  const wideTabs = ['admin','reports','users','stats','dues'];
+  const isWide = wideTabs.includes(activeTab);
+  const nameLine = isAdmin ? currentUser.fullName : currentUser.pharmacyName;
+  const subLine = isAdmin ? (currentUser.username + ' · لوحة التحكم') : (currentUser.fullName + ' · ' + currentUser.city);
+  return `
+  <div class="app-header">
+    <div class="app-header-top">
+      <div>
+        <div class="pharmacy">${nameLine}</div>
+        <div class="sub">${subLine}</div>
+      </div>
+      <button class="logout" onclick="doLogout()">خروج</button>
+    </div>
+  </div>
+  <div class="app-body ${isWide?'wide':''}" id="tabContent">
+    ${activeTab==='add' ? tabAdd() : ''}
+    ${activeTab==='history' ? tabHistory() : ''}
+    ${activeTab==='payout' ? tabPayout() : ''}
+    ${activeTab==='reports' ? tabReports() : ''}
+    ${activeTab==='users' ? tabCategoriesMgmt() : ''}
+    ${activeTab==='stats' ? tabPharmacists() : ''}
+    ${activeTab==='dues' ? tabDues() : ''}
+    ${activeTab==='leaderboard' ? tabLeaderboard() : ''}
+    ${activeTab==='admin' ? tabAdmin() : ''}
+  </div>
+  <div class="tabbar-fixed-wrap ${isWide?'wide':''}">
+    <div class="tabbar ${isWide?'wide':''}">
+      ${!isAdmin ? `<button class="${activeTab==='add'?'active':''}" onclick="switchTab('add')"><span class="ic">＋</span>إضافة</button>` : ''}
+      ${!isAdmin ? `<button class="${activeTab==='history'?'active':''}" onclick="switchTab('history')"><span class="ic">🧾</span>السجل</button>` : ''}
+      ${!isAdmin ? `<button class="${activeTab==='payout'?'active':''}" onclick="switchTab('payout')"><span class="ic">💳</span>الدفع</button>` : ''}
+      ${isAdmin ? `<button class="${activeTab==='reports'?'active':''}" onclick="switchTab('reports')"><span class="ic">📊</span>تقارير العمولات</button>` : ''}
+      ${isAdmin ? `<button class="${activeTab==='dues'?'active':''}" onclick="switchTab('dues')"><span class="ic">💰</span>المستحقات</button>` : ''}
+      ${isAdmin ? `<button class="${activeTab==='users'?'active':''}" onclick="switchTab('users')"><span class="ic">🗂️</span>الأصناف</button>` : ''}
+      ${isAdmin ? `<button class="${activeTab==='stats'?'active':''}" onclick="switchTab('stats')"><span class="ic">📈</span>العملاء المسجلون</button>` : ''}
+      <button class="${activeTab==='leaderboard'?'active':''}" onclick="switchTab('leaderboard')"><span class="ic">🏆</span>الترتيب</button>
+      ${isAdmin ? `<button class="${activeTab==='admin'?'active':''}" onclick="switchTab('admin')"><span class="ic">⚙️</span>الإدارة</button>` : ''}
+    </div>
+  </div>`;
+}
+
+async function switchTab(tab){
+  activeTab = tab;
+  if(tab==='add'){ addFlow={categoryId:null,qty:null,date:null,submitted:false}; editingSaleId=null; pendingInvoiceFile=null; pendingInvoicePreview=null; existingInvoiceUrl=null; lastSubmittedSale=null; }
+  if(tab==='payout'){ payoutFormType = null; }
+  render();
+  await loadTabData(tab);
+}
+
+async function loadTabData(tab){
+  try{
+    if(tab==='add' && CATEGORIES.length===0){ await loadCategories(); render(); }
+    if(tab==='history'){ await loadMySales(); render(); }
+    if(tab==='payout'){ await loadMySales(); render(); }
+    if(tab==='leaderboard'){ await loadLeaderboard(); render(); }
+    if(tab==='admin'){ await loadAdminSales(); render(); }
+    if(tab==='users'){ await loadCategories(); render(); }
+    if(tab==='stats'){ await loadPharmacists(); render(); }
+  }catch(e){ toast(e.message, 'danger'); }
+}
+
+async function loadMySales(){
+  const res = await apiRequest('/sales?pageSize=200');
+  mySalesCache = res.data.items;
+}
+async function loadAdminSales(){
+  const res = await apiRequest('/sales?pageSize=300');
+  adminSalesCache = res.data.items;
+}
+async function loadPharmacists(){
+  const res = await apiRequest('/users/pharmacists');
+  pharmacistsCache = res.data;
+}
+async function loadLeaderboard(){
+  const res = await apiRequest('/leaderboard');
+  leaderboardCache = res.data;
+}
+
+/* -------------------- تبويب: إضافة / تعديل عملية بيع -------------------- */
+function tabAdd(){
+  if(CATEGORIES.length===0){
+    return `<div class="section-title">إضافة عملية بيع</div><p style="color:var(--ink-soft);">جارِ تحميل الأصناف...</p>`;
+  }
+  const isEditing = !!editingSaleId;
+
+  if(lastSubmittedSale){
+    const s = lastSubmittedSale;
+    return `
+    <div class="ticket">
+      <div class="commission-hero">
+        <div class="lbl">⏳ ${lastSaveWasEdit ? 'تم تحديث العملية وإعادة إرسالها للمراجعة' : 'تم إرسال العملية للمراجعة'}</div>
+        <div class="amt"><span class="cur">دينار</span>${fmtMoney(s.commissionAmount)}</div>
+        <div class="lbl">قيمة العمولة المتوقعة</div>
+        <div style="margin-top:10px;"><span class="badge pending">بانتظار موافقة الإدارة</span></div>
+      </div>
+      <div style="border-top:1px dashed var(--border);margin-top:14px;padding-top:12px;font-size:13.5px;color:var(--ink-soft);">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>الصنف</span><b style="color:var(--ink);">${s.category ? s.category.name : ''}</b></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>عدد القطع</span><b class="num" style="color:var(--ink);">${s.quantity}</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>تاريخ البيع</span><b style="color:var(--ink);">${fmtDate(s.saleDate)}</b></div>
+      </div>
+    </div>
+    <button class="btn" onclick="finalizeSale()">تسجيل عملية بيع جديدة</button>`;
+  }
+
+  const cat = CATEGORIES.find(c=>c.id===addFlow.categoryId);
+
+  return `
+  <div class="section-title">${isEditing ? 'تعديل عملية بيع' : 'تسجيل عملية بيع'}</div>
+  ${isEditing ? `<div class="otp-banner" style="margin-bottom:18px;"><span>أنت تعدّل عملية موجودة — يمكن التعديل ما دامت "قيد المراجعة"</span></div>` : ''}
+
+  <div class="step-block ${addFlow.categoryId?'step-done':''}">
+    <div class="step-label"><span class="step-num">1</span> اختر الصنف</div>
+    <select class="cat-select" onchange="pickCategory(this.value)">
+      <option value="" ${!addFlow.categoryId?'selected':''} disabled>اختر صنف المنتج</option>
+      ${CATEGORIES.map(c=>`<option value="${c.id}" ${addFlow.categoryId===c.id?'selected':''}>${c.name} — ${fmtMoney(c.commissionPerUnit)} دينار/قطعة</option>`).join('')}
+    </select>
+  </div>
+
+  ${addFlow.categoryId ? `
+  <div class="step-block ${addFlow.qty?'step-done':''}">
+    <div class="step-label"><span class="step-num">2</span> عدد القطع المباعة</div>
+    <div class="row2">
+      <input type="number" id="qtyInput" min="1" step="1" placeholder="مثال: 5" value="${addFlow.qty||''}">
+      <button class="btn sm" style="flex:0 0 auto;" onclick="saveQty()">حفظ</button>
+    </div>
+  </div>` : ''}
+
+  ${addFlow.qty ? `
+  <div class="step-block ${addFlow.date?'step-done':''}">
+    <div class="step-label"><span class="step-num">3</span> تاريخ البيع</div>
+    <div class="row2">
+      <input type="date" id="dateInput" value="${addFlow.date||new Date().toISOString().slice(0,10)}">
+      <button class="btn sm" style="flex:0 0 auto;" onclick="saveDate()">حفظ</button>
+    </div>
+  </div>` : ''}
+
+  ${addFlow.date ? `
+  <div class="step-block">
+    <div class="step-label"><span class="step-num">4</span> إرفاق صورة الفاتورة</div>
+    <div class="file-drop" onclick="document.getElementById('invoiceFile').click()">
+      <div class="ic">📎</div>
+      <div class="t">اضغط لإرفاق صورة الفاتورة</div>
+      <input type="file" id="invoiceFile" accept="image/*" style="display:none" onchange="handleInvoiceFile(this)">
+      <img id="invoicePreview" class="preview-img" src="${pendingInvoicePreview||existingInvoiceUrl||''}" style="display:${(pendingInvoicePreview||existingInvoiceUrl)?'block':'none'}">
+    </div>
+    <button class="btn" id="finalSaveBtn" style="margin-top:12px;" ${(isEditing||pendingInvoiceFile)?'':'disabled'} onclick="saveInvoiceAndFinish()">${isEditing ? 'حفظ التعديل وإعادة الإرسال' : 'حفظ وتسجيل العمولة'}</button>
+  </div>` : ''}
+  `;
+}
+
+function pickCategory(id){ addFlow.categoryId = id; addFlow.qty=null; addFlow.date=null; pendingInvoiceFile=null; pendingInvoicePreview=null; render(); }
+
+function saveQty(){
+  const v = parseInt(document.getElementById('qtyInput').value, 10);
+  if(!v || v < 1){ toast('الرجاء إدخال عدد قطع صحيح', 'danger'); return; }
+  addFlow.qty = v; addFlow.date=null; pendingInvoiceFile=null; pendingInvoicePreview=null;
+  render();
+}
+
+function saveDate(){
+  const v = document.getElementById('dateInput').value;
+  if(!v){ toast('الرجاء اختيار تاريخ البيع', 'danger'); return; }
+  addFlow.date = v; pendingInvoiceFile=null; pendingInvoicePreview=null;
+  render();
+}
+
+async function handleInvoiceFile(input){
+  const file = input.files[0];
+  if(!file) return;
+  try{
+    const { blob, dataUrl } = await resizeImageToBlob(file);
+    pendingInvoiceFile = new File([blob], 'invoice.jpg', { type:'image/jpeg' });
+    pendingInvoicePreview = dataUrl;
+    const prev = document.getElementById('invoicePreview');
+    if(prev){ prev.src = dataUrl; prev.style.display = 'block'; }
+    const btn = document.getElementById('finalSaveBtn');
+    if(btn) btn.disabled = false;
+  }catch(e){
+    toast(e.message, 'danger');
+  }
+}
+
+async function saveInvoiceAndFinish(){
+  if(!editingSaleId && !pendingInvoiceFile){ toast('الرجاء إرفاق صورة الفاتورة', 'danger'); return; }
+
+  const btn = document.getElementById('finalSaveBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'جارِ الحفظ...'; }
+  try{
+    const fd = new FormData();
+    fd.append('categoryId', addFlow.categoryId);
+    fd.append('quantity', addFlow.qty);
+    fd.append('saleDate', addFlow.date);
+    if(pendingInvoiceFile) fd.append('invoiceImage', pendingInvoiceFile);
+
+    let res;
+    if(editingSaleId){
+      res = await apiRequest('/sales/' + editingSaleId, { method:'PATCH', form: fd });
+      lastSaveWasEdit = true;
+    } else {
+      res = await apiRequest('/sales', { method:'POST', form: fd });
+      lastSaveWasEdit = false;
+    }
+    lastSubmittedSale = res.data;
+    editingSaleId = null;
+    pendingInvoiceFile = null; pendingInvoicePreview = null; existingInvoiceUrl = null;
+    mySalesCache = null;
+    render();
+  }catch(e){
+    toast(e.message, 'danger');
+    if(btn){ btn.disabled = false; btn.textContent = editingSaleId ? 'حفظ التعديل وإعادة الإرسال' : 'حفظ وتسجيل العمولة'; }
+  }
+}
+
+function finalizeSale(){
+  addFlow = { categoryId:null, qty:null, date:null, submitted:false };
+  pendingInvoiceFile = null; pendingInvoicePreview = null; existingInvoiceUrl = null;
+  editingSaleId = null; lastSubmittedSale = null;
+  render();
+}
+
+/* -------------------- تعديل / حذف عملية قيد المراجعة (من السجل) -------------------- */
+function startEditSale(id){
+  const s = (mySalesCache||[]).find(x=>x.id===id);
+  if(!s || s.status!=='PENDING') return;
+  editingSaleId = id;
+  addFlow = { categoryId:s.categoryId, qty:s.quantity, date: toDateInputValue(s.saleDate), submitted:false };
+  pendingInvoiceFile = null; pendingInvoicePreview = null;
+  existingInvoiceUrl = s.invoiceImageUrl;
+  lastSubmittedSale = null;
+  activeTab = 'add';
+  render();
+}
+function askDeleteSale(id){ deletingSaleId=id; render(); }
+function cancelDeleteSale(){ deletingSaleId=null; render(); }
+async function confirmDeleteSale(id){
+  try{
+    await apiRequest('/sales/' + id, { method:'DELETE' });
+    deletingSaleId=null;
+    toast('تم حذف العملية');
+    await loadMySales();
+    render();
+  }catch(e){
+    toast(e.message, 'danger');
+  }
+}
+
+/* -------------------- تبويب: السجل -------------------- */
+function tabHistory(){
+  if(mySalesCache===null){
+    return `<div class="section-title">سجل المبيعات</div><p style="color:var(--ink-soft);">جارِ التحميل...</p>`;
+  }
+  const mySales = mySalesCache;
+  const approvedTotal = mySales.filter(s=>s.status==='APPROVED').reduce((sum,s)=>sum+Number(s.commissionAmount),0);
+  const pendingTotal = mySales.filter(s=>s.status==='PENDING').reduce((sum,s)=>sum+Number(s.commissionAmount),0);
+
+  if(mySales.length===0){
+    return `
+    <div class="section-title">سجل المبيعات</div>
+    <div class="empty-state">
+      <div class="ic">🧾</div>
+      <div class="t">لا يوجد سجل بعد</div>
+      <div class="d">ابدأ بتسجيل أول عملية بيع من تبويب «إضافة»</div>
+    </div>`;
+  }
+
+  return `
+  <div class="history-summary">
+    <div>
+      <div class="lbl">إجمالي العمولات المؤكدة</div>
+      <div class="val num">${fmtMoney(approvedTotal)} د.أ</div>
+    </div>
+    <div class="cnt">عدد العمليات<b class="num">${mySales.length}</b></div>
+  </div>
+  ${pendingTotal>0 ? `<div style="text-align:center;font-size:12.5px;color:var(--ink-soft);margin:-10px 0 16px;">+ ${fmtMoney(pendingTotal)} د.أ بانتظار المراجعة</div>` : ''}
+  ${mySales.map(s=>{
+    if(deletingSaleId === s.id){
+      return `
+      <div class="ticket">
+        <div style="text-align:center;padding:6px 0;">
+          <div style="font-weight:700;margin-bottom:12px;">متأكد إنك بدك تحذف هذه العملية؟</div>
+          <div class="sale-actions">
+            <button class="btn danger sm" onclick="confirmDeleteSale('${s.id}')">نعم، احذف</button>
+            <button class="btn ghost sm" onclick="cancelDeleteSale()">تراجع</button>
+          </div>
+        </div>
+      </div>`;
+    }
+    return `
+    <div class="ticket">
+      <div class="sale-row">
+        ${s.invoiceImageUrl ? `<img class="thumb" src="${s.invoiceImageUrl}" onclick="openImageModal('${s.invoiceImageUrl}','فاتورة-${s.id}.jpg')">` : ''}
+        <div style="flex:1;">
+          <div class="cat">${s.category ? s.category.name : ''}</div>
+          <div class="meta">${s.quantity} قطعة · ${fmtDate(s.saleDate)}</div>
+          <div style="margin-top:5px;">${statusBadgeHtml(s)}</div>
+          ${s.status==='REJECTED' ? `<div class="meta" style="color:var(--danger);margin-top:4px;">تم رفض الطلب — السبب: ${s.rejectionReason||'غير محدد'}</div>` : ''}
+        </div>
+        <div class="commission">${fmtMoney(s.commissionAmount)} د.أ</div>
+      </div>
+      ${s.status==='PENDING' ? `
+      <div class="sale-actions">
+        <button class="btn ghost sm" onclick="startEditSale('${s.id}')">✏️ تعديل</button>
+        <button class="btn danger sm" onclick="askDeleteSale('${s.id}')">🗑️ حذف</button>
+      </div>` : ''}
+    </div>`;
+  }).join('')}
+  `;
+}
+
+/* -------------------- تبويب: الدفع -------------------- */
+function computeMyPayoutSummary(){
+  const mySales = mySalesCache || [];
+  const approved = mySales.filter(s=>s.status==='APPROVED');
+  const pending = approved.filter(s=>!s.paid).reduce((a,s)=>a+Number(s.commissionAmount),0);
+  const transferredSales = approved.filter(s=>s.paid);
+  const transferred = transferredSales.reduce((a,s)=>a+Number(s.commissionAmount),0);
+  const lastTransfer = transferredSales.sort((a,b)=> new Date(b.paidAt)-new Date(a.paidAt))[0];
+  return { pending, transferred, lastTransferAt: lastTransfer ? lastTransfer.paidAt : null };
+}
+
+function tabPayout(){
+  if(mySalesCache===null){
+    return `<div class="section-title">الدفع</div><p style="color:var(--ink-soft);">جارِ التحميل...</p>`;
+  }
+  const type = payoutFormType !== null ? payoutFormType : (currentUser.payoutType || '');
+  const savedType = currentUser.payoutType || '';
+  const savedValue = currentUser.payoutValue || '';
+  const summary = computeMyPayoutSummary();
+
+  return `
+  <div class="section-title">الدفع</div>
+
+  <div class="history-summary" style="margin-bottom:10px;">
+    <div>
+      <div class="lbl">إجمالي العمولات المستحقة</div>
+      <div class="val num">${fmtMoney(summary.pending)} د.أ</div>
+    </div>
+    <div class="cnt"><span class="badge pending">قيد المراجعة</span></div>
+  </div>
+  ${summary.transferred>0 ? `
+  <div class="history-summary" style="background:linear-gradient(155deg,#1D7A4C,#175A32);margin-bottom:18px;">
+    <div>
+      <div class="lbl">تم تحويله سابقًا${summary.lastTransferAt ? ' — آخر تحويل ' + fmtDate(summary.lastTransferAt) : ''}</div>
+      <div class="val num">${fmtMoney(summary.transferred)} د.أ</div>
+    </div>
+    <div class="cnt"><span class="badge ok">✓ تم تحويل المبلغ</span></div>
+  </div>` : `<div style="height:6px;"></div>`}
+
+  <div class="section-title" style="font-size:15px;">بيانات استلام الدفعة</div>
+  <p style="color:var(--ink-soft);font-size:13.5px;line-height:1.7;margin:-6px 0 18px;">
+    حدّد الطريقة التي تريد استلام مستحقاتك المالية عليها، ليتمكن المدير من تحويل المبلغ إليك بسهولة.
+  </p>
+
+  ${savedType && savedValue ? `
+  <div class="otp-banner" style="margin-bottom:16px;">
+    <span>البيانات المحفوظة حاليًا: ${payoutTypeLabel(savedType)}</span>
+    <span class="code" style="font-size:14px;letter-spacing:0;">${savedValue}</span>
+  </div>` : ''}
+
+  <div class="field">
+    <label>نوع الاستلام</label>
+    <select id="payoutType" onchange="onPayoutTypeChange(this.value)">
+      <option value="" ${type===''?'selected':''} disabled>اختر نوع الاستلام</option>
+      <option value="PHONE" ${type==='PHONE'?'selected':''}>رقم هاتف</option>
+      <option value="ALIAS" ${type==='ALIAS'?'selected':''}>اسم مستعار</option>
+    </select>
+  </div>
+
+  ${type ? `
+  <div class="field">
+    <label>${type==='PHONE' ? 'رقم الهاتف لاستلام الدفعة' : 'الاسم المستعار'}</label>
+    <input type="${type==='PHONE' ? 'tel' : 'text'}" id="payoutValue" ${type==='PHONE' ? 'maxlength="10" inputmode="numeric"' : ''}
+      placeholder="${type==='PHONE' ? 'مثال: 07XXXXXXXX' : 'مثال: اسم المحفظة أو الحساب'}"
+      value="${type===savedType ? savedValue : ''}">
+  </div>
+  <button class="btn" onclick="savePayoutInfo()">حفظ</button>
+  ` : ''}
+  `;
+}
+
+function onPayoutTypeChange(v){ payoutFormType = v; render(); }
+
+async function savePayoutInfo(){
+  const typeEl = document.getElementById('payoutType');
+  const type = typeEl ? typeEl.value : '';
+  if(!type){ toast('الرجاء اختيار نوع الاستلام', 'danger'); return; }
+  const valueEl = document.getElementById('payoutValue');
+  const value = valueEl ? valueEl.value.trim() : '';
+  if(!value){ toast('الرجاء إدخال ' + (type==='PHONE' ? 'رقم الهاتف' : 'الاسم المستعار'), 'danger'); return; }
+  if(type==='PHONE' && !/^\d{10}$/.test(value)){ toast('رقم الهاتف يجب أن يتكون من 10 أرقام', 'danger'); return; }
+
+  try{
+    const res = await apiRequest('/users/me/payout', { method:'PATCH', json:{ payoutType:type, payoutValue:value } });
+    currentUser.payoutType = res.data.payoutType;
+    currentUser.payoutValue = res.data.payoutValue;
+    payoutFormType = null;
+    toast('تم حفظ بيانات الاستلام بنجاح');
+    render();
+  }catch(e){
+    toast(e.message, 'danger');
+  }
+}
+
+/* -------------------- تبويب: الترتيب -------------------- */
+function tabLeaderboard(){
+  if(leaderboardCache===null){
+    return `<div class="section-title">ترتيب هذا الشهر</div><p style="color:var(--ink-soft);">جارِ التحميل...</p>`;
+  }
+  const { top10, myRank } = leaderboardCache;
+
+  if(!top10 || top10.length===0){
+    return `
+    <div class="section-title">ترتيب هذا الشهر</div>
+    <div class="empty-state">
+      <div class="ic">🏆</div>
+      <div class="t">لا يوجد ترتيب بعد</div>
+      <div class="d">أول عمولة مؤكدة هذا الشهر بتفتح الترتيب</div>
+    </div>`;
+  }
+
+  const rankClass = i => i===0?'gold':i===1?'silver':i===2?'bronze':'';
+  const myId = currentUser.type==='pharmacist' ? currentUser.id : null;
+
+  return `
+  <div class="section-title">ترتيب هذا الشهر</div>
+  ${top10.map((r,i)=>`
+    <div class="lb-row ${r.pharmacistId===myId?'me':''}">
+      <div class="lb-rank ${rankClass(i)}">${i+1}</div>
+      <div class="lb-name">
+        <div class="n">${r.pharmacyName}</div>
+        <div class="c">${r.city}</div>
+      </div>
+      <div class="lb-amt">${fmtMoney(r.totalCommission)} د.أ</div>
+    </div>
+  `).join('')}
+  ${(myRank && myRank.rank>10) ? `
+  <div class="divider">ترتيبك</div>
+  <div class="lb-row me">
+    <div class="lb-rank">${myRank.rank}</div>
+    <div class="lb-name">
+      <div class="n">${myRank.pharmacyName}</div>
+      <div class="c">${myRank.city}</div>
+    </div>
+    <div class="lb-amt">${fmtMoney(myRank.totalCommission)} د.أ</div>
+  </div>` : ''}
+  `;
+}
+
+/* -------------------- قائمة مراجعة الفواتير (لوحة الأدمن) -------------------- */
+function renderReviewQueue(){
+  const pendingSales = (adminSalesCache||[]).filter(s=>s.status==='PENDING').sort((a,b)=> new Date(a.createdAt)-new Date(b.createdAt));
+  return `
+  <div class="admin-section">
+    <div class="section-title">مراجعة الفواتير ${pendingSales.length>0 ? `<span class="badge pending" style="margin-right:8px;">${pendingSales.length}</span>` : ''}</div>
+    ${pendingSales.length===0 ? `<div class="empty-state"><div class="ic">✅</div><div class="t">لا توجد فواتير بانتظار المراجعة</div></div>` : `
+    ${pendingSales.map(s=>{
+      const p = s.pharmacist;
+      const isRejecting = rejectingId === s.id;
+      return `
+      <div class="review-card">
+        <div class="review-top">
+          ${s.invoiceImageUrl ? `<img class="review-thumb" src="${s.invoiceImageUrl}" onclick="openImageModal('${s.invoiceImageUrl}','فاتورة-${s.id}.jpg')">` : ''}
+          <div class="review-info">
+            <div class="n">${p ? p.pharmacyName : ''} — ${s.category ? s.category.name : ''}</div>
+            <div class="m">${s.quantity} قطعة · ${fmtDate(s.saleDate)}<br>عمولة متوقعة: <b class="num">${fmtMoney(s.commissionAmount)} د.أ</b></div>
+          </div>
+        </div>
+        ${s.isDuplicate ? `<div class="dup-warning">⚠️ يوجد سجل آخر بنفس الصنف/الكمية/التاريخ لنفس الصيدلي — الرجاء التدقيق قبل القبول</div>` : ''}
+        ${isRejecting ? `
+        <div class="field" style="margin-top:10px;margin-bottom:0;">
+          <textarea id="rejectReason_${s.id}" rows="2" placeholder="اكتب سبب الرفض هنا..."></textarea>
+        </div>
+        <div class="review-actions">
+          <button class="btn danger sm" onclick="confirmRejectSale('${s.id}')">تأكيد الرفض</button>
+          <button class="btn ghost sm" onclick="cancelReject()">إلغاء</button>
+        </div>` : `
+        <div class="review-actions">
+          <button class="btn approve sm" onclick="approveSale('${s.id}')">✓ قبول</button>
+          <button class="btn danger sm" onclick="startReject('${s.id}')">✕ رفض</button>
+        </div>`}
+      </div>`;
+    }).join('')}
+    `}
+  </div>`;
+}
+
+async function approveSale(id){
+  try{
+    await apiRequest('/sales/' + id + '/review', { method:'PATCH', json:{ status:'APPROVED' } });
+    toast('تم قبول العملية وتأكيد العمولة');
+    await loadAdminSales();
+    render();
+  }catch(e){ toast(e.message, 'danger'); }
+}
+function startReject(id){ rejectingId = id; render(); }
+function cancelReject(){ rejectingId = null; render(); }
+async function confirmRejectSale(id){
+  const ta = document.getElementById('rejectReason_'+id);
+  const reason = ta ? ta.value.trim() : '';
+  if(!reason){ toast('الرجاء كتابة سبب الرفض', 'danger'); return; }
+  try{
+    await apiRequest('/sales/' + id + '/review', { method:'PATCH', json:{ status:'REJECTED', rejectionReason: reason } });
+    rejectingId = null;
+    toast('تم رفض العملية');
+    await loadAdminSales();
+    render();
+  }catch(e){ toast(e.message, 'danger'); }
+}
+
+/* -------------------- تبويب: لوحة تحكم الأدمن -------------------- */
+function tabAdmin(){
+  if(adminSalesCache===null){
+    return `<p style="color:var(--ink-soft);">جارِ التحميل...</p>`;
+  }
+  const allSalesSorted = [...adminSalesCache].sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt));
+
+  return `
+  ${renderReviewQueue()}
+
+  <div class="admin-section">
+    <div class="admin-section-head">
+      <div class="section-title" style="margin:0;">كل عمليات البيع</div>
+      <button class="export-btn" onclick="exportSalesToExcel()">⬇ تصدير Excel</button>
+    </div>
+    ${allSalesSorted.length===0 ? `<div class="empty-state"><div class="ic">🧾</div><div class="t">لا توجد عمليات بيع بعد</div></div>` : `
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr>
+          <th>الصيدلية</th><th>الصنف</th><th class="num">القطع</th><th>التاريخ</th><th class="num">العمولة (د.أ)</th><th>الحالة</th><th>الفاتورة</th>
+        </tr></thead>
+        <tbody>
+        ${allSalesSorted.map(s=>{
+          const p = s.pharmacist;
+          return `<tr>
+            <td>${p ? p.pharmacyName : ''}</td><td>${s.category ? s.category.name : ''}</td>
+            <td class="num">${s.quantity}</td><td>${fmtDate(s.saleDate)}</td><td class="num">${fmtMoney(s.commissionAmount)}</td>
+            <td>${statusBadgeHtml(s)}</td>
+            <td>${s.invoiceImageUrl ? `<button class="view-invoice-btn" onclick="openImageModal('${s.invoiceImageUrl}','فاتورة-${s.id}.jpg')">🔍 عرض</button>` : '—'}</td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+    </div>`}
+  </div>
+  `;
+}
+
+/* -------------------- تبويب: إدارة الأصناف -------------------- */
+function tabCategoriesMgmt(){
+  return `
+  <div class="admin-section">
+    <div class="section-title">إدارة الأصناف</div>
+    ${CATEGORIES.map(c=>`
+      <div class="cat-mgmt-row">
+        <div>
+          <div class="n">${c.name} ${c.isActive===false ? '<span class="badge rejected" style="margin-right:6px;">غير مفعّل</span>' : ''}</div>
+          <div class="p">${fmtMoney(c.commissionPerUnit)} دينار لكل قطعة</div>
+        </div>
+        ${c.isActive===false
+          ? `<button class="btn ghost sm" onclick="reactivateCategory('${c.id}')">تفعيل</button>`
+          : `<button class="btn danger sm" onclick="deleteCategory('${c.id}')">حذف</button>`}
+      </div>
+    `).join('')}
+    <div class="field" style="margin-top:14px;">
+      <label>اسم الصنف</label>
+      <input type="text" id="newCatName" placeholder="مثال: فيتامين-سي">
+    </div>
+    <div class="field">
+      <label>قيمة العمولة لكل قطعة (دينار)</label>
+      <input type="number" id="newCatPrice" min="0" step="0.01" placeholder="مثال: 1">
+    </div>
+    <button class="btn accent" onclick="addCategory()">إضافة الصنف</button>
+  </div>
+  `;
+}
+
+async function addCategory(){
+  const name = document.getElementById('newCatName').value.trim();
+  const price = parseFloat(document.getElementById('newCatPrice').value);
+  if(!name){ toast('الرجاء إدخال اسم الصنف', 'danger'); return; }
+  if(isNaN(price) || price <= 0){ toast('الرجاء إدخال قيمة عمولة صحيحة', 'danger'); return; }
+  try{
+    await apiRequest('/categories', { method:'POST', json:{ name, commissionPerUnit: price } });
+    toast('تمت إضافة الصنف');
+    await loadCategories();
+    render();
+  }catch(e){ toast(e.message, 'danger'); }
+}
+
+async function deleteCategory(id){
+  try{
+    await apiRequest('/categories/' + id, { method:'DELETE' });
+    toast('تم إلغاء تفعيل الصنف');
+    await loadCategories();
+    render();
+  }catch(e){ toast(e.message, 'danger'); }
+}
+
+async function reactivateCategory(id){
+  try{
+    await apiRequest('/categories/' + id, { method:'PATCH', json:{ isActive:true } });
+    toast('تم تفعيل الصنف');
+    await loadCategories();
+    render();
+  }catch(e){ toast(e.message, 'danger'); }
+}
+
+/* -------------------- تبويب: العملاء المسجلون -------------------- */
+function tabPharmacists(){
+  return `
+  <div class="section-title">العملاء المسجلون حسب المنطقة</div>
+  <div class="admin-section">
+    <select id="statsCity">
+      <option value="" ${statsFilter.city===''?'selected':''}>كل المناطق</option>
+      ${JORDAN_CITIES.map(c=>`<option value="${c}" ${statsFilter.city===c?'selected':''}>${c}</option>`).join('')}
+    </select>
+    <button class="btn" style="margin-top:10px;" onclick="runStatsFilter()">عرض</button>
+
+    ${statsFilterActive ? renderStatsResults() : ''}
+  </div>
+  `;
+}
+
+function runStatsFilter(){
+  statsFilter.city = document.getElementById('statsCity').value;
+  statsFilterActive = true;
+  render();
+}
+
+function renderStatsResults(){
+  const list = (pharmacistsCache||[]).filter(u => statsFilter.city==='' || u.city===statsFilter.city);
+  const label = statsFilter.city || 'كل المناطق';
+
+  return `
+  <div style="margin-top:16px;">
+    <div class="stat-grid one">
+      <div class="stat-card"><div class="v num">${list.length}</div><div class="l">عميل مسجّل — ${label}</div></div>
+    </div>
+    ${list.length===0 ? `<div class="empty-state"><div class="ic">👤</div><div class="t">لا يوجد صيادلة مسجّلون</div><div class="d">في ${label}</div></div>` : `
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>الاسم</th><th>رقم الهاتف</th><th>الصيدلية</th><th>المدينة</th><th>المنطقة</th><th>الحالة</th></tr></thead>
+        <tbody>
+        ${list.map(u=>`<tr>
+          <td>${u.fullName}</td><td class="num">${u.phoneNumber}</td><td>${u.pharmacyName}</td><td>${u.city}</td><td>${u.region}</td>
+          <td>
+            ${u.isActive ? `<span class="badge ok">مفعّل</span>` : `<span class="badge rejected">موقوف</span>`}
+            <button class="btn ${u.isActive?'danger':'approve'} sm" style="margin-right:6px;" onclick="togglePharmacistActive('${u.id}', ${!u.isActive})">${u.isActive?'إيقاف':'تفعيل'}</button>
+          </td>
+        </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`}
+  </div>`;
+}
+
+async function togglePharmacistActive(id, makeActive){
+  try{
+    await apiRequest('/users/pharmacists/' + id + '/active', { method:'PATCH', json:{ isActive: makeActive } });
+    toast(makeActive ? 'تم تفعيل الحساب' : 'تم إيقاف الحساب');
+    await loadPharmacists();
+    render();
+  }catch(e){ toast(e.message, 'danger'); }
+}
+
+/* -------------------- تبويب: المستحقات -------------------- */
+function tabDues(){
+  return `
+  <div class="admin-section-head">
+    <div class="section-title" style="margin:0;">المستحقات المالية للصيادلة</div>
+  </div>
+  <p style="color:var(--ink-soft);font-size:13px;margin:-6px 0 16px;">
+    إجمالي العمولات المقبولة (الفواتير الموافَق عليها) لكل صيدلاني ضمن المدى الزمني المحدد، مع بيانات استلام الدفعة الخاصة به.
+  </p>
+  <div class="admin-section">
+    <div class="row2">
+      <div class="field">
+        <label>من تاريخ</label>
+        <input type="date" id="duesFromDate" value="${duesFilter.fromDate}">
+      </div>
+      <div class="field">
+        <label>إلى تاريخ</label>
+        <input type="date" id="duesToDate" value="${duesFilter.toDate}">
+      </div>
+    </div>
+    <div class="row2">
+      <button class="btn" onclick="runDuesFilter()">عرض المستحقات</button>
+      <button class="btn ghost" onclick="setDuesCurrentMonth()">📅 الشهر الحالي</button>
+    </div>
+
+    ${duesFilterActive ? renderDuesResults() : ''}
+  </div>
+  `;
+}
+
+async function runDuesFilter(){
+  const from = document.getElementById('duesFromDate').value;
+  const to = document.getElementById('duesToDate').value;
+  if(!from || !to){ toast('الرجاء تحديد بداية ونهاية المدى الزمني', 'danger'); return; }
+  duesFilter.fromDate = from;
+  duesFilter.toDate = to;
+  try{
+    const res = await apiRequest('/dues?fromDate=' + from + '&toDate=' + to);
+    duesRows = res.data;
+    duesFilterActive = true;
+    render();
+  }catch(e){ toast(e.message, 'danger'); }
+}
+
+function setDuesCurrentMonth(){
+  const now = new Date();
+  duesFilter.fromDate = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0,10);
+  duesFilter.toDate = new Date(now.getFullYear(), now.getMonth()+1, 0).toISOString().slice(0,10);
+  render();
+  runDuesFilter();
+}
+
+async function confirmTransferForPhone(pharmacistId){
+  try{
+    await apiRequest('/dues/transfer', { method:'POST', json:{ pharmacistId, fromDate: duesFilter.fromDate, toDate: duesFilter.toDate } });
+    toast('تم تأكيد تحويل المبلغ بنجاح');
+    await runDuesFilter();
+  }catch(e){ toast(e.message, 'danger'); }
+}
+
+function renderDuesResults(){
+  const rows = duesRows;
+  const grandTotal = rows.reduce((a,r)=>a+Number(r.totalCommission),0);
+
+  return `
+  <div style="margin-top:16px;">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="v num">${rows.length}</div><div class="l">صيدلاني مستحق</div></div>
+      <div class="stat-card"><div class="v num">${fmtMoney(grandTotal)}</div><div class="l">إجمالي المستحقات (د.أ)</div></div>
+      <div class="stat-card"><div class="v" style="font-size:12px;">${fmtDate(duesFilter.fromDate)} — ${fmtDate(duesFilter.toDate)}</div><div class="l">المدى الزمني</div></div>
+    </div>
+    ${rows.length===0 ? `<div class="empty-state"><div class="ic">💰</div><div class="t">لا توجد مستحقات</div><div class="d">ضمن المدى الزمني المحدد</div></div>` : `
+    <div class="admin-section-head">
+      <div></div>
+      <button class="export-btn" onclick="exportDuesToExcel()">⬇ تصدير Excel</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr>
+          <th>اسم الصيدلاني</th><th>رقم الهاتف</th><th>اسم الصيدلية</th><th class="num">المبلغ المستحق (د.أ)</th><th>نوع الاستلام</th><th>الاسم المستعار / رقم الهاتف</th><th>حالة الدفع</th><th>تأكيد التحويل</th>
+        </tr></thead>
+        <tbody>
+        ${rows.map(r=>`<tr>
+          <td>${r.fullName || '—'}</td>
+          <td class="num">${r.phoneNumber}</td>
+          <td>${r.pharmacyName || '—'}</td>
+          <td class="num">${fmtMoney(r.totalCommission)}</td>
+          <td>${payoutTypeLabel(r.payoutType)}</td>
+          <td>${r.payoutValue || '—'}</td>
+          <td>${r.transferred ? `<span class="badge ok">تم التحويل بنجاح</span>` : `<span class="badge pending">قيد التدقيق</span>`}</td>
+          <td>${r.transferred ? '—' : `<button class="btn approve sm" onclick="confirmTransferForPhone('${r.pharmacistId}')">✓ تأكيد التحويل</button>`}</td>
+        </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`}
+  </div>`;
+}
+
+function exportDuesToExcel(){
+  const rows = duesRows;
+  if(rows.length===0){ toast('لا توجد مستحقات لتصديرها', 'danger'); return; }
+  const data = rows.map(r=>({
+    'اسم الصيدلاني': r.fullName,
+    'رقم الهاتف': r.phoneNumber,
+    'اسم الصيدلية': r.pharmacyName,
+    'المبلغ المستحق (دينار)': Number(Number(r.totalCommission).toFixed(2)),
+    'نوع الاستلام': payoutTypeLabel(r.payoutType),
+    'الاسم المستعار / رقم الهاتف': r.payoutValue || '',
+    'حالة الدفع': r.transferred ? 'تم التحويل بنجاح' : 'قيد التدقيق'
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  ws['!cols'] = [{wch:20},{wch:14},{wch:22},{wch:20},{wch:14},{wch:24},{wch:18}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'المستحقات');
+  XLSX.writeFile(wb, `مستحقات-${duesFilter.fromDate}_${duesFilter.toDate}.xlsx`);
+  toast('تم تصدير ملف Excel');
+}
+
+/* -------------------- تبويب: التقارير -------------------- */
+function tabReports(){
+  return `
+  <div class="section-title">تقارير العمولات</div>
+  <div class="admin-section">
+    <div class="section-title">العمولات المؤكدة حسب المنطقة والمدى الزمني</div>
+    <div class="field">
+      <label>المنطقة</label>
+      <select id="filterCity">
+        <option value="" ${adminFilter.city===''?'selected':''}>كل المناطق</option>
+        ${JORDAN_CITIES.map(c=>`<option value="${c}" ${adminFilter.city===c?'selected':''}>${c}</option>`).join('')}
+      </select>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>من تاريخ</label>
+        <input type="date" id="filterFromDate" value="${adminFilter.fromDate}">
+      </div>
+      <div class="field">
+        <label>إلى تاريخ</label>
+        <input type="date" id="filterToDate" value="${adminFilter.toDate}">
+      </div>
+    </div>
+    <button class="btn" onclick="runRegionFilter()">عرض التقرير</button>
+
+    ${adminFilterActive ? renderRegionFilterResults() : ''}
+  </div>
+  `;
+}
+
+async function runRegionFilter(){
+  adminFilter.city = document.getElementById('filterCity').value;
+  adminFilter.fromDate = document.getElementById('filterFromDate').value;
+  adminFilter.toDate = document.getElementById('filterToDate').value;
+  try{
+    const [salesRes, pharmRes] = await Promise.all([
+      apiRequest('/sales?status=APPROVED&pageSize=500'),
+      apiRequest('/users/pharmacists')
+    ]);
+    const cityById = {};
+    pharmRes.data.forEach(p=>{ cityById[p.id] = p.city; });
+    const fromD = adminFilter.fromDate, toD = adminFilter.toDate;
+    reportsRows = salesRes.data.items.filter(s=>{
+      const saleDay = toDateInputValue(s.saleDate);
+      if(saleDay < fromD || saleDay > toD) return false;
+      const city = cityById[s.pharmacistId];
+      if(adminFilter.city !== '' && city !== adminFilter.city) return false;
+      return true;
+    }).map(s=> ({...s, _city: cityById[s.pharmacistId] || ''}))
+      .sort((a,b)=> a.saleDate===b.saleDate ? new Date(a.createdAt)-new Date(b.createdAt) : String(a.saleDate).localeCompare(String(b.saleDate)));
+    adminFilterActive = true;
+    render();
+  }catch(e){ toast(e.message, 'danger'); }
+}
+
+function renderRegionFilterResults(){
+  const approvedResults = reportsRows;
+  const total = approvedResults.reduce((a,s)=>a+Number(s.commissionAmount),0);
+  const distinctPharmacies = new Set(approvedResults.map(s=>s.pharmacistId)).size;
+  const label = adminFilter.city || 'كل المناطق';
+
+  return `
+  <div style="margin-top:16px;">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="v num">${approvedResults.length}</div><div class="l">عمولة مؤكدة</div></div>
+      <div class="stat-card"><div class="v num">${distinctPharmacies}</div><div class="l">صيدلية فعّالة</div></div>
+      <div class="stat-card"><div class="v num">${fmtMoney(total)}</div><div class="l">إجمالي العمولات (د.أ)</div></div>
+    </div>
+    ${approvedResults.length===0 ? `<div class="empty-state"><div class="ic">🔎</div><div class="t">لا توجد عمولات مؤكدة</div><div class="d">في ${label} بين ${fmtDate(adminFilter.fromDate)} و${fmtDate(adminFilter.toDate)}</div></div>` : `
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>#</th><th>الصيدلية</th><th>المنطقة</th><th>الصنف</th><th class="num">القطع</th><th class="num">العمولة (د.أ)</th><th>التاريخ</th><th>الحالة</th><th>الفاتورة</th></tr></thead>
+        <tbody>
+        ${approvedResults.map((s,i)=>{
+          const p = s.pharmacist;
+          return `<tr><td class="num">${i+1}</td><td>${p?p.pharmacyName:''}</td><td>${s._city}</td><td>${s.category?s.category.name:''}</td><td class="num">${s.quantity}</td><td class="num">${fmtMoney(s.commissionAmount)}</td><td>${fmtDate(s.saleDate)}</td><td>${statusBadgeHtml(s)}</td><td>${s.invoiceImageUrl ? `<button class="view-invoice-btn" onclick="openImageModal('${s.invoiceImageUrl}','فاتورة-${s.id}.jpg')">🔍 عرض</button>` : '—'}</td></tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+    </div>`}
+  </div>`;
+}
+
+/* -------------------- تصدير Excel لكل عمليات البيع -------------------- */
+function exportSalesToExcel(){
+  const sales = adminSalesCache || [];
+  if(sales.length===0){ toast('لا توجد عمليات بيع لتصديرها', 'danger'); return; }
+  const statusLabel = s => s.status==='APPROVED' ? 'مقبولة' : s.status==='REJECTED' ? 'مرفوضة' : 'قيد المراجعة';
+  const rows = [...sales].sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt)).map(s=>{
+    const p = s.pharmacist;
+    return {
+      'اسم الصيدلية': p ? p.pharmacyName : '',
+      'صاحب الحساب': p ? p.fullName : '',
+      'رقم الهاتف': p ? p.phoneNumber : '',
+      'الصنف': s.category ? s.category.name : '',
+      'عدد القطع': s.quantity,
+      'تاريخ البيع': toDateInputValue(s.saleDate),
+      'قيمة العمولة (دينار)': Number(Number(s.commissionAmount).toFixed(2)),
+      'الحالة': statusLabel(s),
+      'سبب الرفض': s.rejectionReason || ''
+    };
+  });
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [{wch:22},{wch:18},{wch:14},{wch:16},{wch:10},{wch:14},{wch:18},{wch:14},{wch:22}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'عمليات البيع');
+  XLSX.writeFile(wb, 'مبيعات-مستودع-مسروجي.xlsx');
+  toast('تم تصدير ملف Excel');
+}
+
+/* ---------------- init ---------------- */
+(async function init(){
+  document.getElementById('app').innerHTML = `<div class="center-wrap"><div style="color:var(--ink-soft);">جارِ التحميل...</div></div>`;
+  if(token){
+    try{
+      await loadMe();
+      clearAllCaches();
+      activeTab = currentUser.type === 'admin' ? 'admin' : 'add';
+      if(currentUser.type !== 'admin'){ await loadCategories(); }
+      render();
+      await loadTabData(activeTab);
+      return;
+    }catch(e){
+      token = null; currentUser = null;
+      localStorage.removeItem('mm_token');
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
